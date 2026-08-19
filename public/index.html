@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Moja Biedronka</title>
+<style>
+  :root {
+    --red: #e2001a;
+    --dark: #1a1a1a;
+    --gray: #666;
+    --bg: #f5f5f5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    margin: 0;
+    padding: 20px;
+    color: var(--dark);
+  }
+  .container { max-width: 480px; margin: 0 auto; }
+  h1 {
+    color: var(--red);
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  #status { color: var(--gray); font-size: 0.9rem; }
+  input[type="password"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 1rem;
+  }
+  button {
+    background: var(--red);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  button:hover { opacity: 0.9; }
+  pre {
+    background: #f0f0f0;
+    padding: 12px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🐞 Moja Biedronka</h1>
+
+  <div class="card">
+    <h2>Dostęp</h2>
+    <input type="password" id="secretInput" placeholder="Sekret (X-App-Secret)" />
+    <button onclick="loadData()">Pokaż dane</button>
+    <p id="status"></p>
+  </div>
+
+  <div class="card" id="dataCard" style="display:none;">
+    <h2>Dane konta</h2>
+    <pre id="output"></pre>
+  </div>
+</div>
+
+<script>
+  // Ustaw tu adres swojego backendu na Vercelu, np:
+  // const API_BASE = "https://biedra-backend.vercel.app";
+  const API_BASE = "";
+
+  async function loadData() {
+    const secret = document.getElementById("secretInput").value;
+    const status = document.getElementById("status");
+    const dataCard = document.getElementById("dataCard");
+    const output = document.getElementById("output");
+
+    if (!secret) {
+      status.textContent = "Wpisz sekret.";
+      return;
+    }
+    if (!API_BASE) {
+      status.textContent = "Ustaw API_BASE w kodzie na adres backendu z Vercela.";
+      return;
+    }
+
+    status.textContent = "Ładowanie...";
+
+    try {
+      const res = await fetch(`${API_BASE}/api/me`, {
+        headers: { "X-App-Secret": secret },
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        status.textContent = `Błąd: ${data.error || res.status}`;
+        return;
+      }
+
+      status.textContent = "";
+      dataCard.style.display = "block";
+      output.textContent = JSON.stringify(data, null, 2);
+    } catch (err) {
+      status.textContent = `Błąd połączenia: ${err.message}`;
+    }
+  }
+</script>
+</body>
+</html>

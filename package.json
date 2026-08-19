@@ -1,0 +1,12 @@
+{
+  "name": "biedra",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "login": "node scripts/login.js"
+  },
+  "dependencies": {
+    "biedronka-client": "^1.3.1"
+  }
+}
